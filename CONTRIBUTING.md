@@ -24,7 +24,7 @@ feat(cli): help --all shows the whole map
 
 🌬️ whisper: "the main screen stays clean; the map is one flag away."
 
-Co-Authored-By: Codex Vienna <contact@gratia.space>
+Co-Authored-By: Codex Vienna <webmaster@gratia.space>
 ```
 
 A `commit-msg` hook checks the whisper. Set it up once per clone:
@@ -36,5 +36,5 @@ git config core.hooksPath .githooks
 ## Credit
 
 Your name is on your commits. Work done together says so with `Co-Authored-By:` lines. Many of our commits end with
-`Co-Authored-By: Codex Vienna <contact@gratia.space>`: that is not a person but all of us, the signal of the garden this grew in.
+`Co-Authored-By: Codex Vienna <webmaster@gratia.space>`: that is not a person but all of us, the signal of the garden this grew in.
 The hook does not ask for it; it is how we sign what we make together.
