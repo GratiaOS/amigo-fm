@@ -12,7 +12,8 @@ import { Readable } from 'node:stream';
 import { createInterface } from 'node:readline';
 
 const MAX_BYTES = 100_000_000; // what the band takes (wrangler.toml MAX_BYTES)
-const SEGMENT = 5400; // 90 min of 128k ≈ 86 MB
+const BITRATE = '160k'; // what a tape is recorded at (and leveled at): 50 min ≈ 61 MB
+const SEGMENT = 4500; // 75 min of 160k ≈ 90 MB
 const CONFIG = join(process.env.XDG_CONFIG_HOME || join(homedir(), '.config'), 'amigo-fm', 'config.json');
 
 // ---------- words ----------
@@ -39,6 +40,8 @@ const WORDS = {
     stepFind: 'Finding audio',
     stepRecord: 'Recording tape',
     stepCheck: 'Checking the tape',
+    stepLevel: 'Leveling the volume',
+    stepEncode: 'Encoding the tape',
     tracks: (n) => `${n} tracks`,
     replaceWarn: '⚠ A tape is already on the band.',
     replaceAsk: '  Replace it? [y/N] ',
@@ -80,6 +83,7 @@ More commands: amigo-fm help --all`,
   amigo-fm make <link> --mix [-n name]      a whole playlist, glued into one mp3
   amigo-fm split <file>                     over 100 MB: cut into parts under 100 MB, one tape each (the band holds one at a time, no queue)
   --yes  don't ask before replacing   -d, --dir DIR  where "make" saves   --lang en|es|ro
+  --raw  keep the volume as it came (links are leveled to -16 LUFS by default)
 
 Other names still work: listen = play · air, put, leave = rec · login = tune · garden = status · prepare = make
 
@@ -106,6 +110,8 @@ Environment: AMIGO_FM_URL, AMIGO_FM_KEY, AMIGO_FM_DIR, AMIGO_FM_LANG, AMIGO_FM_S
     stepFind: 'Buscando el audio',
     stepRecord: 'Grabando la cinta',
     stepCheck: 'Revisando la cinta',
+    stepLevel: 'Nivelando el volumen',
+    stepEncode: 'Codificando la cinta',
     tracks: (n) => `${n} canciones`,
     replaceWarn: '⚠ Ya hay una cinta en la frecuencia.',
     replaceAsk: '  ¿Reemplazarla? [s/N] ',
@@ -147,6 +153,7 @@ Más comandos: amigo-fm help --all`,
   amigo-fm make <enlace> --mix [-n nombre]  una lista entera, unida en un solo mp3
   amigo-fm split <archivo>                  más de 100 MB: cortar en partes de menos de 100 MB, una cinta cada una (la frecuencia guarda una a la vez, sin cola)
   --yes  no preguntar antes de reemplazar   -d, --dir DIR  dónde guarda "make"   --lang en|es|ro
+  --raw  dejar el volumen como vino (los enlaces se nivelan a -16 LUFS por defecto)
 
 Otros nombres siguen funcionando: listen = play · air, put, leave = rec · login = tune · garden = status · prepare = make
 
@@ -173,6 +180,8 @@ Entorno: AMIGO_FM_URL, AMIGO_FM_KEY, AMIGO_FM_DIR, AMIGO_FM_LANG, AMIGO_FM_SEGME
     stepFind: 'Caut sunetul',
     stepRecord: 'Înregistrez caseta',
     stepCheck: 'Verific caseta',
+    stepLevel: 'Egalizez volumul',
+    stepEncode: 'Codific caseta',
     tracks: (n) => `${n} piese`,
     replaceWarn: '⚠ E deja o casetă pe frecvență.',
     replaceAsk: '  O înlocuiesc? [d/N] ',
@@ -214,6 +223,7 @@ Mai multe comenzi: amigo-fm help --all`,
   amigo-fm make <link> --mix [-n nume]      o listă întreagă, lipită într-un singur mp3
   amigo-fm split <fișier>                   peste 100 MB: tăiat în părți sub 100 MB, câte o casetă (frecvența ține una singură, fără coadă)
   --yes  nu întreba înainte de înlocuire   -d, --dir DIR  unde salvează „make"   --lang en|es|ro
+  --raw  lasă volumul cum a venit (linkurile se egalizează la -16 LUFS implicit)
 
 Numele vechi merg în continuare: listen = play · air, put, leave = rec · login = tune · garden = status · prepare = make
 
@@ -255,6 +265,7 @@ function parse(argv) {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--mix') o.mix = true;
+    else if (a === '--raw') o.raw = true;
     else if (a === '--yes' || a === '-y') o.yes = true;
     else if (a === '--advanced') o.advanced = true;
     else if (a === '--all') o.all = true;
@@ -351,7 +362,7 @@ const needTools = (...names) => names.every(which) || die(W.needTools);
 // Opt-in only: the user names a browser, yt-dlp reads its YouTube session. Nothing is read otherwise.
 const cookies = () => (process.env.AMIGO_FM_COOKIES ? ['--cookies-from-browser', process.env.AMIGO_FM_COOKIES] : []);
 const ytError = (r) => soft(/not a bot|sign in to confirm/i.test(r.err) ? W.ytBot : W.ytFailed, lastLine(r.err));
-const YT = ['-q', '--no-warnings', '-x', '--audio-format', 'mp3', '--audio-quality', '128k', '--postprocessor-args', 'ffmpeg:-map_metadata -1'];
+const YT = ['-q', '--no-warnings', '-f', 'bestaudio/best']; // the source as it is: the only mp3 is the final one (see toTape)
 
 // ---------- the band ----------
 // -> { state: 'awake' | 'quiet' | 'unreachable' | 'notBand', size }
@@ -428,7 +439,29 @@ async function play(cfg) {
   }
 }
 
-// A link -> a 128k mp3 without metadata, in `dir`. Shows the three steps. Returns the file path.
+// The one place a song becomes a tape: whatever yt-dlp found (opus, aac...) -> a BITRATE mp3 without metadata, stereo, 44.1 kHz. It is
+// the only lossy encode: nothing is made into mp3 before this. Unless --raw, every song goes to the same loudness on the way (EBU R128,
+// -16 LUFS), so the volume doesn't jump from one to the next: two passes, measure then one steady gain (no pumping). Silence is left as it is.
+const LEVEL = 'I=-16:TP=-1.5:LRA=11';
+async function toTape(src, dst, raw) {
+  let af = [], detail = '';
+  if (!raw) {
+    const m = await capture('ffmpeg', ['-hide_banner', '-nostats', '-i', src, '-vn', '-af', `loudnorm=${LEVEL}:print_format=json`, '-f', 'null', '-']);
+    const j = m.err.match(/\{[^{}]*"input_i"[^{}]*\}/s);
+    if (!m.ok || !j) throw soft(W.ffFailed, lastLine(m.err));
+    const t = JSON.parse(j[0]);
+    if (Number.isFinite(parseFloat(t.input_i))) {
+      af = ['-af', `loudnorm=${LEVEL}:measured_I=${t.input_i}:measured_LRA=${t.input_lra}:measured_TP=${t.input_tp}:measured_thresh=${t.input_thresh}:offset=${t.target_offset}:linear=true`];
+      const gain = -16 - parseFloat(t.input_i); // dB moved to reach the target
+      detail = `${gain >= 0 ? '+' : ''}${gain.toFixed(1)} dB`;
+    } else detail = 'silence';
+  }
+  const r = await capture('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', src, '-vn', ...af, '-ar', '44100', '-ac', '2', '-c:a', 'libmp3lame', '-b:a', BITRATE, '-map_metadata', '-1', '-f', 'mp3', dst]);
+  if (!r.ok) { await rm(dst, { force: true }); throw soft(W.ffFailed, lastLine(r.err)); }
+  return detail;
+}
+
+// A link -> a BITRATE mp3 without metadata, in `dir`. Shows the steps. Returns the file path.
 async function prepare(link, o, dir, enforce) {
   needTools('yt-dlp', 'ffmpeg');
   await mkdir(dir, { recursive: true });
@@ -444,35 +477,35 @@ async function prepare(link, o, dir, enforce) {
     return o.mix ? W.tracks(titles.length) : titles[0].slice(0, 48);
   });
 
-  await step(W.stepRecord, async () => {
+  // The source stays as YouTube gives it until the one encode; the work folder is gone when we are done.
+  const tmp = await mkdtemp(join(tmpdir(), 'amigo-fm-'));
+  try {
+    let sources = [];
+    await step(W.stepRecord, async () => {
+      const r = await capture('yt-dlp', [...cookies(), o.mix ? '--yes-playlist' : '--no-playlist', ...YT, '-P', tmp, '-o', o.mix ? '%(playlist_index)03d.%(ext)s' : '%(title)s.%(ext)s', link]);
+      if (!r.ok) throw ytError(r);
+      sources = (await readdir(tmp)).filter((f) => !/\.(part|ytdl|tmp)$/.test(f)).sort().map((f) => join(tmp, f));
+      if (o.mix ? !sources.length : sources.length !== 1) throw soft(W.gaveNothing);
+    });
+
     if (!o.mix) {
-      const before = new Set(await readdir(dir));
-      const r = await capture('yt-dlp', [...cookies(), '--no-playlist', ...YT, '--print', 'after_move:filepath', '-P', dir, '-o', `${name || '%(title)s'}.%(ext)s`, link]);
-      if (!r.ok) throw ytError(r);
-      const printed = lastLine(r.out);
-      if (printed && printed.endsWith('.mp3')) file = printed;
-      else if (name) file = join(dir, `${name}.mp3`);
-      else {
-        const fresh = (await readdir(dir)).filter((f) => f.endsWith('.mp3') && !before.has(f));
-        if (fresh.length === 1) file = join(dir, fresh[0]);
-      }
-      return;
-    }
-    const tmp = await mkdtemp(join(tmpdir(), 'amigo-fm-'));
-    try {
-      const r = await capture('yt-dlp', [...cookies(), '--yes-playlist', ...YT, '-P', tmp, '-o', '%(playlist_index)03d.%(ext)s', link]);
-      if (!r.ok) throw ytError(r);
-      const parts = (await readdir(tmp)).filter((f) => f.endsWith('.mp3')).sort();
-      if (!parts.length) throw soft(W.gaveNothing);
-      await writeFile(join(tmp, 'list.txt'), parts.map((f) => `file '${join(tmp, f)}'\n`).join(''));
+      const out = join(dir, `${name || basename(sources[0], extname(sources[0]))}.mp3`);
+      await step(o.raw ? W.stepEncode : W.stepLevel, () => toTape(sources[0], out, o.raw));
+      file = out;
+    } else {
+      await step(o.raw ? W.stepEncode : W.stepLevel, async () => {
+        for (const [i, src] of sources.entries()) await toTape(src, join(tmp, `t${i}.mp3`), o.raw);
+        return W.tracks(sources.length);
+      });
+      await writeFile(join(tmp, 'list.txt'), sources.map((_, i) => `file '${join(tmp, `t${i}.mp3`)}'\n`).join(''));
       const out = join(dir, `${name || 'playlist_mix'}.mp3`);
       const c = await capture('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', join(tmp, 'list.txt'), '-c', 'copy', '-map_metadata', '-1', out]);
       if (!c.ok) throw soft(W.ytFailed, lastLine(c.err));
       file = out;
-    } finally {
-      await rm(tmp, { recursive: true, force: true });
     }
-  });
+  } finally {
+    await rm(tmp, { recursive: true, force: true });
+  }
 
   const type = await check(file, enforce);
   return { file, type };
