@@ -127,4 +127,5 @@ try again in a while, or set `AMIGO_FM_COOKIES=chrome` (or `safari`, `firefox`) 
 
 ## License
 
-MIT
+MIT, for the software. The artwork and notes in [`mixtapes/`](mixtapes/) are © Gratia, all rights reserved ([mixtapes/LICENSE](mixtapes/LICENSE)). There is no
+music in this repository, and the `mixtapes/` recipes only say how to make a tape again.
