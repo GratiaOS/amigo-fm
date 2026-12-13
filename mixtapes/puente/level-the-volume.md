@@ -1,6 +1,6 @@
 # QA: leveling the volume
 
-![PUENTE, a mixtape by ES](../../mixtapes/puente/cover.jpg)
+![PUENTE, a mixtape by ES](cover.jpg)
 
 `amigo-fm make "<link>" --mix` on the PUENTE playlist (9 tracks), once with `--raw` and once leveled (the default).
 The pipeline keeps the source as YouTube gives it (best audio) until the end: leveling happens on the decoded audio and the song is

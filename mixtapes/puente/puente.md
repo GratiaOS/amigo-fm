@@ -2,7 +2,7 @@
 
 ![PUENTE, a mixtape by ES](cover.jpg)
 
-A mixtape by ES. Single side, 9 tracks, 50:47 as YouTube counts it (the files measure 50:43; see [the QA note](../../docs/qa/level-the-volume.md)).
+A mixtape by ES. Single side, 9 tracks, 50:47 as YouTube counts it (the files measure 50:43; see [the QA note](level-the-volume.md)).
 
 This folder keeps the **recipe** and the cover, not the music. There is no audio in this repository, on purpose: the songs belong to their
 artists, and the band forgets a tape after 24 hours. Anyone with the link below can make the tape again.
@@ -33,7 +33,7 @@ It needs `yt-dlp` and `ffmpeg` (`brew install yt-dlp ffmpeg`), and leaves `PUENT
 tape here: the best audio YouTube has, leveled to -16 LUFS so no song jumps out, encoded to mp3 once (160k, stereo, 44.1 kHz, no
 metadata), about 61 MB. `--raw` keeps the volume as it came. To put it on the band: `amigo-fm rec ~/Downloads/PUENTE.mp3`.
 
-How the leveling was checked: [docs/qa/level-the-volume.md](../../docs/qa/level-the-volume.md).
+How the leveling was checked: [level-the-volume.md](level-the-volume.md).
 
 ## Rights
 
