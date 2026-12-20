@@ -22,9 +22,9 @@ artists, and the band forgets a tape after 24 hours. Anyone with the link below 
 | 9 | Cuidate De La Envidia | Under Vato | 2:20 |
 | 10 | Epico (Extended Mix) | PAAX (Tulum) - Topic | 10:44 |
 
-These ten add up to 39:51. YouTube lists 11 videos but shows only ten when nobody is signed in ("1 unavailable video is hidden"). The cover
-names Dolores Cannon, and the 26:18 that are missing from 66:09 are most likely hers, but the playlist does not say which video it is, so it is
-not written here.
+These ten add up to 39:51. The eleventh video is **Dolores Cannon, talking about time**, about 26 minutes (the 26:18 that are missing from the
+cover's 66:09). It has since expired on YouTube: the playlist hides it ("1 unavailable video is hidden"), so the tape made today is the
+ten tracks above, about 40 minutes, not 66. The video's exact title was not kept, so it is not written here.
 
 ## Make the tape again
 
