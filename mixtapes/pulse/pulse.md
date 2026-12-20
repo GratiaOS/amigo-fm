@@ -2,15 +2,29 @@
 
 ![PULSE, a mixtape by ES: Bootleg Selection, Vol. 1](cover.jpg)
 
-A mixtape by ES, *Bootleg Selection*, Vol. 1. Single side, 66:09 as the cover counts it (C90, stereo).
+A mixtape by ES, *Bootleg Selection*, Vol. 1. Single side, 11 videos in the playlist, 66:09 on the cover (C90, stereo).
 
 This folder keeps the **recipe** and the cover, not the music. There is no audio in this repository, on purpose: the songs belong to their
 artists, and the band forgets a tape after 24 hours. Anyone with the link below can make the tape again.
 
-## On the tape
+## Tracklist
 
-The cover names four artists: **Kerala Dust**, **Apollo Brown**, **Paax (Tulum)** and **Dolores Cannon**. The per-track list is not
-written down yet; the playlist below is the source of truth.
+| # | Title | Artist (as YouTube lists it) | Length |
+| ---: | --- | --- | ---: |
+| 1 | Pulse VI | Kerala Dust | 5:28 |
+| 2 | Soul unlimited | Eddy Mugre | 3:20 |
+| 3 | Broken Language (Instrumental) | Smoothe Da Hustler - Topic | 3:54 |
+| 4 | Butter | Apollo Brown - Topic | 3:24 |
+| 5 | Eternal Now | Night Caravan | 2:50 |
+| 6 | (FREE) PAPER CHASE - 90s Old School Boom Bap type beat | Fat Cat Beats | 2:58 |
+| 7 | "VERSO VANO" Boom Bap Blues Type SWING Beat | Harold Beats | 2:50 |
+| 8 | Prendela // Reggae Boom Bap Beat | Chivo Producciones | 2:03 |
+| 9 | Cuidate De La Envidia | Under Vato | 2:20 |
+| 10 | Epico (Extended Mix) | PAAX (Tulum) - Topic | 10:44 |
+
+These ten add up to 39:51. YouTube lists 11 videos but shows only ten when nobody is signed in ("1 unavailable video is hidden"). The cover
+names Dolores Cannon, and the 26:18 that are missing from 66:09 are most likely hers, but the playlist does not say which video it is, so it is
+not written here.
 
 ## Make the tape again
 
