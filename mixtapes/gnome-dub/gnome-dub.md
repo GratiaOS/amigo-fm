@@ -29,8 +29,6 @@ artists, and the band forgets a tape after 24 hours. Anyone with the link below 
 | 9 | 50 Cent - Straight To The Bank (Instrumental) | Instru-MENTAL | 3:13 |
 | 10 | Thug Life - Stay True Instrumental | Audio Isolation | 3:15 |
 
-The cover prints the last track as 3:47; the playlist has it at 3:15.
-
 ## Make the tape again
 
 The playlist: <https://www.youtube.com/playlist?list=PLRNNIdEWSKTo>
