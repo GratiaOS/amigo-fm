@@ -2,7 +2,7 @@
 
 ![INSTINCT, For ALL the kids, a mixtape by ES](cover.jpg)
 
-A mixtape by ES, Vol. 4: *For ALL the kids*. Single side, 14 tracks, 56:46 as YouTube counts it.
+A mixtape by ES, Vol. 4: *For ALL the kids*. Single side, 14 tracks, 53:33 as YouTube counts it.
 
 This folder keeps the **recipe** and the cover, not the music. There is no audio in this repository, on purpose: the songs belong to their
 artists, and the band forgets a tape after 24 hours. Anyone with the link below can make the tape again.
@@ -15,16 +15,16 @@ artists, and the band forgets a tape after 24 hours. Anyone with the link below 
 | 2 | Monkey Business | Nomadic | 3:41 |
 | 3 | Sound of Home | Sterling Grove | 4:56 |
 | 4 | Hymn To The Soul | laormusic | 5:40 |
-| 5 | Mango | Sevana | 3:31 |
+| 5 | Sevana - Mango (Official Video) | Sevana | 3:31 |
 | 6 | Grand Theft Auto: San Andreas (Official Theme Song) | Michael Hunter - Topic | 1:29 |
 | 7 | Stand by Me | 4 The Cause - Topic | 3:47 |
 | 8 | Wind Of Change | Scorpions | 5:13 |
-| 9 | Nothing Else Matters | Metallica (Warner Records Vault) | 6:26 |
-| 10 | What's Up | 4 Non Blondes | 4:53 |
+| 9 | Metallica - Nothing Else Matters (Official Music Video) | Warner Records Vault | 6:26 |
+| 10 | Fleetwood Mac - Everywhere (Official Music Video) [HD] | Fleetwood Mac | 3:43 |
 | 11 | Shaman Voices | Enchanted Mirage - Topic | 1:02 |
 | 12 | El Bandido | Nicolas Jaar - Topic | 6:38 |
 | 13 | Fallin' | Alicia Keys | 3:31 |
-| 14 | Thunderstruck | AC/DC | 4:53 |
+| 14 | PWA :: apps with attitude - Midnight Steeple | Gratia | 2:50 |
 
 ## Make the tape again
 
