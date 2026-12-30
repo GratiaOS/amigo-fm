@@ -367,7 +367,7 @@ const cookies = () => (process.env.AMIGO_FM_COOKIES ? ['--cookies-from-browser',
 const ytError = (r) => soft(/not a bot|sign in to confirm/i.test(r.err) ? W.ytBot : W.ytFailed, lastLine(r.err));
 // A video that is gone for good (removed, private, its account closed) does not stop a mix; anything else still does.
 // Only reasons that say so: YouTube also writes "Video unavailable" when it is rate-limiting, so that alone is not one.
-const GONE = /^ERROR: \[youtube\] [\w-]+: (Private video|(Video unavailable\. )?This video (is private|is no longer available|has been removed))/;
+const GONE = /^ERROR: \[youtube\] [\w-]+: (Private video|(Video unavailable\. )?This video (is private|is unavailable|is no longer available|has been removed))/;
 const onlyGone = (err) => {
   const errors = err.split('\n').filter((l) => l.startsWith('ERROR:'));
   return errors.length && errors.every((l) => GONE.test(l)) ? errors.length : 0;
