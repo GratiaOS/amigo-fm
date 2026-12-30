@@ -43,6 +43,7 @@ const WORDS = {
     stepLevel: 'Leveling the volume',
     stepEncode: 'Encoding the tape',
     tracks: (n) => `${n} tracks`,
+    leftOut: (n) => `${n} gone from YouTube, left out`,
     replaceWarn: '⚠ A tape is already on the band.',
     replaceAsk: '  Replace it? [y/N] ',
     replaceNo: '  OK — the tape stays.',
@@ -113,6 +114,7 @@ Environment: AMIGO_FM_URL, AMIGO_FM_KEY, AMIGO_FM_DIR, AMIGO_FM_LANG, AMIGO_FM_S
     stepLevel: 'Nivelando el volumen',
     stepEncode: 'Codificando la cinta',
     tracks: (n) => `${n} canciones`,
+    leftOut: (n) => (n === 1 ? "1 ya no está en YouTube, se queda fuera" : `${n} ya no están en YouTube, se quedan fuera`),
     replaceWarn: '⚠ Ya hay una cinta en la frecuencia.',
     replaceAsk: '  ¿Reemplazarla? [s/N] ',
     replaceNo: '  Bien — la cinta se queda.',
@@ -183,6 +185,7 @@ Entorno: AMIGO_FM_URL, AMIGO_FM_KEY, AMIGO_FM_DIR, AMIGO_FM_LANG, AMIGO_FM_SEGME
     stepLevel: 'Egalizez volumul',
     stepEncode: 'Codific caseta',
     tracks: (n) => `${n} piese`,
+    leftOut: (n) => (n === 1 ? "1 dispărută de pe YouTube, sărită" : `${n} dispărute de pe YouTube, sărite`),
     replaceWarn: '⚠ E deja o casetă pe frecvență.',
     replaceAsk: '  O înlocuiesc? [d/N] ',
     replaceNo: '  Bine — caseta rămâne.',
@@ -362,6 +365,12 @@ const needTools = (...names) => names.every(which) || die(W.needTools);
 // Opt-in only: the user names a browser, yt-dlp reads its YouTube session. Nothing is read otherwise.
 const cookies = () => (process.env.AMIGO_FM_COOKIES ? ['--cookies-from-browser', process.env.AMIGO_FM_COOKIES] : []);
 const ytError = (r) => soft(/not a bot|sign in to confirm/i.test(r.err) ? W.ytBot : W.ytFailed, lastLine(r.err));
+// A video that is gone for good (removed, private, its account closed) does not stop a mix; anything else still does.
+const GONE = /^ERROR: \[youtube\] [\w-]+: (Video unavailable|Private video|This video (is private|is unavailable|is no longer available|has been removed))/;
+const onlyGone = (err) => {
+  const errors = err.split('\n').filter((l) => l.startsWith('ERROR:'));
+  return errors.length && errors.every((l) => GONE.test(l)) ? errors.length : 0;
+};
 const YT = ['-q', '--no-warnings', '-f', 'bestaudio/best']; // the source as it is: the only mp3 is the final one (see toTape)
 
 // ---------- the band ----------
@@ -482,10 +491,12 @@ async function prepare(link, o, dir, enforce) {
   try {
     let sources = [];
     await step(W.stepRecord, async () => {
-      const r = await capture('yt-dlp', [...cookies(), o.mix ? '--yes-playlist' : '--no-playlist', ...YT, '-P', tmp, '-o', o.mix ? '%(playlist_index)03d.%(ext)s' : '%(title)s.%(ext)s', link]);
-      if (!r.ok) throw ytError(r);
+      const r = await capture('yt-dlp', [...cookies(), ...(o.mix ? ['--yes-playlist', '--ignore-errors'] : ['--no-playlist']), ...YT, '-P', tmp, '-o', o.mix ? '%(playlist_index)03d.%(ext)s' : '%(title)s.%(ext)s', link]);
+      const gone = !r.ok && o.mix ? onlyGone(r.err) : 0;
+      if (!r.ok && !gone) throw ytError(r);
       sources = (await readdir(tmp)).filter((f) => !/\.(part|ytdl|tmp)$/.test(f)).sort().map((f) => join(tmp, f));
       if (o.mix ? !sources.length : sources.length !== 1) throw soft(W.gaveNothing);
+      if (gone) return W.leftOut(gone);
     });
 
     if (!o.mix) {
